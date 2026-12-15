@@ -337,14 +337,14 @@ export default function Home() {
       <StoresPreview />
       <Categories />
       <HowItWorks />
-      <section className="cta-band" style={{ backgroundImage: `linear-gradient(90deg, rgba(20,28,46,.9), rgba(20,28,46,.55)), url(${IMG.footerImg})` }}>
+      <section className="cta-band" style={{ backgroundImage: `url(${IMG.footerImg})` }}>
         <div className="container">
           <Reveal>
             <h2>Ready when you are.</h2>
             <p>Pick your store, build your order, and collect it fresh today.</p>
             <div className="cta-actions">
               <Link to="/shop" className="btn btn-maroon">Start ordering</Link>
-              <Link to="/stores" className="btn btn-outline-light">Find a store</Link>
+              <Link to="/stores" className="btn btn-navy">Find a store</Link>
             </div>
           </Reveal>
         </div>
