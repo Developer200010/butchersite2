@@ -337,7 +337,7 @@ export default function Home() {
       <StoresPreview />
       <Categories />
       <HowItWorks />
-      <section className="cta-band" style={{ backgroundImage: `linear-gradient(90deg, rgba(20,28,46,.9), rgba(20,28,46,.55)), url(${pic(IMG.grillSteak, 1600)})` }}>
+      <section className="cta-band" style={{ backgroundImage: `linear-gradient(90deg, rgba(20,28,46,.9), rgba(20,28,46,.55)), url(${IMG.footerImg})` }}>
         <div className="container">
           <Reveal>
             <h2>Ready when you are.</h2>

@@ -3345,6 +3345,7 @@ fieldset.panel legend + * {
   font-size: 28px;
   color: var(--maroon);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 .farm-stats span {
   font-size: 11px;
@@ -3439,6 +3440,7 @@ fieldset.panel legend + * {
   font-family: var(--serif);
   font-size: 26px;
   color: var(--navy);
+  font-variant-numeric: tabular-nums;
 }
 .farm-intro-facts span {
   font-size: 11.5px;
@@ -3561,6 +3563,7 @@ fieldset.panel legend + * {
   opacity: 0.18;
   display: block;
   margin-bottom: -18px;
+  font-variant-numeric: tabular-nums;
 }
 .journey-text h3 {
   font-size: clamp(24px, 2.6vw, 32px);

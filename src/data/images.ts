@@ -17,6 +17,7 @@ import animalCow from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihd
 import animalSheep from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (1).png'
 import animalGoat from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (2).png'
 import animalHen from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (3).png'
+import footerImg from '../assets/fotter-img.png'
 
 import family2Beef from '../assets/family2/pexels-alena-33948517.jpg'
 import family2Goat from '../assets/family2/pexels-novirina-ru-24896224.jpg'
@@ -75,6 +76,7 @@ export const LOCAL = {
   deliver1,
   deliver2,
   deliver3,
+  footerImg,
 } as const
 
 // Supporting photography from Pexels (https://www.pexels.com) — free to use under the Pexels licence.
@@ -116,5 +118,6 @@ export const IMG = {
   deliver1: LOCAL.deliver1,
   deliver2: LOCAL.deliver2,
   deliver3: LOCAL.deliver3,
+  footerImg: LOCAL.footerImg,
   steakPlate: 1251208,
 } as const

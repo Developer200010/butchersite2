@@ -23,6 +23,10 @@ import { nowHour } from '../lib/utils'
 import { CATEGORIES, PRODUCTS, type CategoryId } from '../data/products'
 import { pic, type ImgSrc } from '../data/images'
 
+// Keep the header menu focused on the core butcher categories. Seafood and
+// BBQ & Marinated remain available through the shop/category pages and footer.
+const HEADER_CATEGORIES = CATEGORIES.filter((c) => c.id !== 'seafood' && c.id !== 'marinated')
+
 function Header() {
   const { cart, user, logout, storeId, openStorePicker } = useApp()
   const [drawer, setDrawer] = useState(false)
@@ -181,7 +185,7 @@ function Header() {
             {catOpen && (
               <div className="lh-mega" role="menu">
                 <ul className="lh-mega-cats">
-                  {CATEGORIES.map((c) => (
+                  {HEADER_CATEGORIES.map((c) => (
                     <li key={c.id}>
                       <Link
                         to={`/category/${c.id}`}
@@ -283,7 +287,7 @@ function Header() {
         </button>
         <p className="lh-drawer-label">Shop by category</p>
         <ul className="lh-drawer-cats">
-          {CATEGORIES.map((c) => (
+          {HEADER_CATEGORIES.map((c) => (
             <li key={c.id}>
               <button type="button" aria-expanded={mobileCat === c.id} onClick={() => setMobileCat((m) => (m === c.id ? null : c.id))}>
                 <span className="lh-mega-thumb"><img src={pic(catThumb(c.id)!, 120)} alt="" /></span>

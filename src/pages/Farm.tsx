@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { FAMILIES, FARM_GALLERY, FARM_STEPS, IMG, pic, type ImgSrc } from '../data/images'
 import { roughClip } from '../lib/utils'
 import Reveal from '../components/Reveal'
-import { Squiggle, Tractor } from '../components/Art'
 import { SectionTitle } from '../components/Shop'
 
 /* ---------- small line icons for practices ---------- */
@@ -313,7 +312,6 @@ export default function Farm() {
   const [season, setSeason] = useState(SEASONS[1].id)
   const s = SEASONS.find((x) => x.id === season)!
   const [lineRef, progress] = useScrollProgress<HTMLOListElement>()
-  const clipA = useMemo(() => roughClip(21, 3), [])
   const clipB = useMemo(() => roughClip(5, 3), [])
 
   return (
@@ -324,31 +322,6 @@ export default function Farm() {
           <img src={pic(IMG.farmC, 2000)} alt="" />
         </div>
       </section>
-
-      {/* ---------- Intro ---------- */}
-      {false && <section className="farm-intro container">
-        <Reveal className="farm-intro-text" from="left">
-          <Squiggle className="squiggle-left" />
-          <p className="kicker">Meet the herd</p>
-          <h2>Small farms. Big respect.</h2>
-          <p className="script">Good meat starts long before the butcher's block.</p>
-          <p>
-            We partner with a handful of family farms within a few hours of our stores. They raise animals the
-            slow, traditional way — outdoors, on grass, with names for the matriarchs and a vet on speed dial. We
-            visit every farm, know every farmer, and only buy from people whose care we'd trust with our own
-            family's table.
-          </p>
-          <div className="farm-intro-facts">
-            <div><strong>12</strong><span>Partner farms</span></div>
-            <div><strong>3 hrs</strong><span>Max. distance to our stores</span></div>
-            <div><strong>0</strong><span>Feedlots, ever</span></div>
-          </div>
-        </Reveal>
-        <Reveal className="farm-intro-img" from="right" style={{ clipPath: clipA }}>
-          <img src={pic(IMG.cowsClose, 1400)} alt="A Hereford cow with a black cow standing on green pasture" loading="lazy" />
-        </Reveal>
-        <Tractor className="farm-intro-tractor" />
-      </section>}
 
       {/* ---------- Journey ---------- */}
       <section className="farm-journey" id="journey">
