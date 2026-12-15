@@ -8,6 +8,8 @@ import Reveal from '../components/Reveal'
 import { IconBag, IconCheck, IconChevL, IconChevR, IconClock, IconPhone, IconPin, Tractor } from '../components/Art'
 import { SectionTitle } from '../components/Shop'
 import { HOME_TILES, tileImage } from '../data/categories'
+import banner2 from '../assets/hero-banner/banne2.png'
+import banner3 from '../assets/hero-banner/banner3.png'
 
 type Slide = {
   title: string
@@ -22,8 +24,8 @@ const SLIDES: Slide[] = [
   {
     title: 'From our farm to your fork',
     text: 'Special holiday products now available for pick-up! Fresh halal cuts, ready the same day.',
-    img: IMG.heroFlatlay,
-    alt: 'Cubed beef on a white plate beside fresh mince, garlic and herbs on a rustic wooden table',
+    img: banner2,
+    alt: 'Fresh halal meat cuts arranged for the hero banner',
     variant: 'full',
   },
 ]
@@ -60,7 +62,10 @@ function Hero() {
         >
           {s.variant === 'full' ? (
             <div className="hero-bg">
-              <img src={pic(s.img, 2000)} alt={s.alt} fetchPriority={n === 0 ? 'high' : 'auto'} />
+              <picture>
+                <source media="(min-width: 901px)" srcSet={pic(banner3, 2000)} />
+                <img src={pic(s.img, 2000)} alt={s.alt} fetchPriority={n === 0 ? 'high' : 'auto'} />
+              </picture>
             </div>
           ) : (
             <>
@@ -73,13 +78,6 @@ function Hero() {
             </>
           )}
           <div className="container hero-inner">
-            <div className="maroon-box">
-              <h1>{s.title}</h1>
-              <p>{s.text}</p>
-              <Link to={s.cta?.to ?? '/stores'} className="btn btn-light" tabIndex={n === i ? 0 : -1}>
-                {s.cta?.label ?? 'Go to store'}
-              </Link>
-            </div>
             <svg className="stamp" viewBox="0 0 120 120" aria-hidden="true">
               <path id={`stamp-${n}`} d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" fill="none" />
               <text>

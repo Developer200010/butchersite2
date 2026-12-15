@@ -24,6 +24,7 @@
   --access-font: var(--sans);
   --access-heading-font: var(--serif);
   --access-font-scale: 1;
+  --hero-height: clamp(560px, 86vh, 760px);
   --shadow: 0 10px 30px rgba(31, 42, 68, 0.12);
   --shadow-sm: 0 4px 14px rgba(31, 42, 68, 0.08);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -804,7 +805,8 @@ p {
    =========================================================== */
 .hero {
   position: relative;
-  height: clamp(620px, 92vh, 780px);
+  height: var(--hero-height);
+  min-height: 560px;
   overflow: hidden;
   background:
     radial-gradient(circle at 70% 40%, rgba(255, 255, 255, 0.85), transparent 60%),
@@ -939,6 +941,7 @@ p {
   transform: none;
 }
 .stamp {
+  display: none;
   position: absolute;
   left: calc(7% + 380px);
   top: calc(40% + 190px);
@@ -3134,7 +3137,15 @@ fieldset.panel legend + * {
     white-space: nowrap;
   }
   .hero {
-    min-height: 680px;
+    margin-top: 58px;
+    height: calc(100vw * 1530 / 2720);
+    min-height: 0;
+    aspect-ratio: 2720 / 1530;
+  }
+  .hero-bg img,
+  .hero-slide.is-active .hero-bg img {
+    object-fit: contain;
+    transform: none;
   }
   .hero-plate {
     width: 92vw;
@@ -3353,7 +3364,7 @@ fieldset.panel legend + * {
 }
 .farm-hero {
   position: relative;
-  height: clamp(560px, 86vh, 760px);
+  height: var(--hero-height);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
@@ -5115,6 +5126,7 @@ fieldset.panel legend + * {
 .lh-loc-copy small { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
 
 .lh-search { position: relative; display: flex; flex: 1 1 260px; align-items: center; min-width: 160px; max-width: 340px; }
+.lh-drawer-search { display: none; }
 .lh-search input { width: 100%; height: 42px; padding: 0 44px 0 14px; border: 1px solid var(--line); border-radius: 6px; color: var(--navy); background: #fff; font: inherit; font-size: 13.5px; transition: border-color .2s, box-shadow .2s; }
 .lh-search input::placeholder { color: #9a9ea8; }
 .lh-search input:focus { outline: none; border-color: var(--maroon); box-shadow: 0 0 0 3px rgba(139, 30, 36, .1); }
@@ -5217,7 +5229,8 @@ fieldset.panel legend + * {
   .lh-loc { flex: 1 1 0; order: 2; }
   .lh-cart { order: 3; margin-left: auto; }
   .lh-cart > span:last-child { display: none; }
-  .lh-search { flex: 1 1 100%; order: 4; max-width: none; }
+  .lh-search:not(.lh-drawer-search) { display: none; }
+  .lh-drawer-search { display: flex; flex: none; width: calc(100% - 32px); max-width: none; margin: 14px 16px 4px; }
   .lh-results { width: 100%; }
 }
 @media (max-width: 480px) {
@@ -5501,7 +5514,7 @@ fieldset.panel legend + * {
 }
 
 /* ---------- Stores page: single hero slide ---------- */
-.sb-hero { position: relative; display: flex; align-items: center; min-height: clamp(420px, 58vh, 560px); margin-top: 78px; overflow: hidden; color: #fff; background: var(--navy); isolation: isolate; }
+.sb-hero { position: relative; display: flex; align-items: center; height: var(--hero-height); min-height: 560px; margin-top: 78px; overflow: hidden; color: #fff; background: var(--navy); isolation: isolate; }
 .sb-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; animation: sb-zoom 1.4s var(--ease) both; }
 .sb-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 24, 40, .88) 0%, rgba(20, 24, 40, .7) 38%, rgba(20, 24, 40, .15) 75%), linear-gradient(0deg, rgba(20, 24, 40, .45), transparent 40%); }
 .sb-hero-inner { padding: 56px 0; animation: sl-in .7s var(--ease) .1s both; }

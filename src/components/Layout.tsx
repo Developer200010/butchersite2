@@ -244,6 +244,38 @@ function Header() {
           <Link to="/" className="lh-logo"><BadgeLogo /><span className="lh-logo-text"><strong>Iqbal</strong><em>Foods</em></span></Link>
           <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawer(false)}><IconClose /></button>
         </div>
+        <form
+          className="lh-search lh-drawer-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (q.trim()) goSearch(`/shop?q=${encodeURIComponent(q.trim())}`)
+          }}
+        >
+          <label htmlFor="drawer-site-search" className="sr-only">Search products, categories or stores</label>
+          <input
+            id="drawer-site-search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onFocus={() => setSearchFocus(true)}
+            placeholder="Search for any delicious product"
+            autoComplete="off"
+          />
+          <button type="submit" className="lh-search-btn" aria-label="Search"><IconSearch width={19} height={19} /></button>
+          {searchFocus && q.trim() && (
+            <div className="lh-results" aria-live="polite">
+              {searchResults.length > 0 ? searchResults.map((r) => (
+                <button type="button" className="lh-result" key={`drawer-${r.type}-${r.to}`} onClick={() => goSearch(r.to)}>
+                  <span className="lh-result-thumb">{r.img ? <img src={pic(r.img, 120)} alt="" /> : <IconStore width={16} height={16} />}</span>
+                  <span className="lh-result-copy"><strong>{r.label}</strong><small>{r.meta}</small></span>
+                  <span className="lh-result-type">{r.type}</span>
+                </button>
+              )) : (
+                <p className="lh-results-empty">No direct matches. Press Enter to search the catalogue for “{q}”.</p>
+              )}
+            </div>
+          )}
+        </form>
         <button type="button" className="lh-drawer-loc" onClick={() => { setDrawer(false); openStorePicker(true) }}>
           <IconPin width={18} height={18} />
           <span><strong>{store ? store.name : 'Select your store'}</strong><small>{store ? store.address : 'Tap to choose a pickup store'}</small></span>
