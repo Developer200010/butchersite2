@@ -323,14 +323,6 @@ export default function Farm() {
         <div className="farm-hero-bg" aria-hidden="true">
           <img src={pic(IMG.farmC, 2000)} alt="" />
         </div>
-        <div className="container farm-hero-inner">
-          <div className="maroon-box">
-            <p className="kicker light">Our Farm</p>
-            <h1>Where every cut begins</h1>
-            <p>Open pastures, patient farmers and honest food. Take a walk through how our animals are raised — from field to your fork.</p>
-            <a href="#journey" className="btn btn-light">Start the tour</a>
-          </div>
-        </div>
       </section>
 
       {/* ---------- Intro ---------- */}
