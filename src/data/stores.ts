@@ -9,6 +9,10 @@ export type Store = {
   tagline: string
   about: string
   address: string
+  city: string
+  /** Approximate coordinates, used for distance sorting and the map. */
+  lat: number
+  lng: number
   phone: string
   hours: { open: number; close: number } // 24h clock
   acceptingOrders: boolean
@@ -31,6 +35,9 @@ export const STORES: Store[] = [
     about:
       'Our largest counter, with the full Iqbal Foods range — dry-aged steaks, fresh zabiha poultry, lamb, goat and house-marinated BBQ cuts, prepared by our most experienced butchers.',
     address: '45 Overlea Blvd, Toronto, ON',
+    city: 'Toronto',
+    lat: 43.7057,
+    lng: -79.3466,
     phone: '(416) 555-0142',
     hours: { open: 9, close: 22 },
     acceptingOrders: true,
@@ -54,6 +61,9 @@ export const STORES: Store[] = [
     about:
       'A busy neighbourhood counter known for premium steaks and fresh poultry, plus a weekend grill station with our seekh kebab mix and peri-peri marinades.',
     address: '5980 Mavis Rd, Mississauga, ON',
+    city: 'Mississauga',
+    lat: 43.6176,
+    lng: -79.6931,
     phone: '(905) 555-0178',
     hours: { open: 9, close: 22 },
     acceptingOrders: true,
@@ -76,6 +86,9 @@ export const STORES: Store[] = [
     about:
       'Built for busy families — generous family packs of curry cuts, chicken and lamb, portioned exactly the way you cook them through the week.',
     address: '220 Queen St E, Brampton, ON',
+    city: 'Brampton',
+    lat: 43.6955,
+    lng: -79.7505,
     phone: '(905) 555-0119',
     hours: { open: 10, close: 22 },
     acceptingOrders: true,
@@ -98,6 +111,9 @@ export const STORES: Store[] = [
     about:
       'Our specialist counter for lamb and goat, with traditional cuts for karahi, nihari and biryani, alongside fresh zabiha chicken every morning.',
     address: '1120 Ellesmere Rd, Scarborough, ON',
+    city: 'Scarborough',
+    lat: 43.768,
+    lng: -79.281,
     phone: '(416) 555-0163',
     hours: { open: 9, close: 21 },
     acceptingOrders: false,

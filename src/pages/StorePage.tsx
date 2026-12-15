@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { STORES, findStore } from '../data/stores'
 import { CATEGORIES, PRODUCTS, availabilityFor } from '../data/products'
@@ -18,7 +18,9 @@ export default function StorePage() {
   const nav = useNavigate()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [cat, setCat] = useState<string>('all')
+  const [params] = useSearchParams()
+  const { hash } = useLocation()
+  const [cat, setCat] = useState<string>(() => params.get('cat') ?? 'all')
   const slides = store?.slides ?? []
   const go = useCallback((n: number) => setI((n + slides.length) % slides.length), [slides.length])
 
@@ -30,7 +32,14 @@ export default function StorePage() {
 
   const products = useMemo(() => (store ? PRODUCTS.filter((p) => store.productIds.includes(p.id)) : []), [store])
   const cats = useMemo(() => CATEGORIES.filter((c) => products.some((p) => p.category === c.id)), [products])
-  const shown = cat === 'all' ? products : products.filter((p) => p.category === cat)
+  const shown = cat === 'all' || !cats.some((c) => c.id === cat) ? products : products.filter((p) => p.category === cat)
+
+  // Coming from a category page: jump straight to the (filtered) product list
+  useEffect(() => {
+    if (hash !== '#products') return
+    const t = window.setTimeout(() => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    return () => window.clearTimeout(t)
+  }, [hash, id])
 
   if (!store)
     return (
@@ -150,7 +159,6 @@ export default function StorePage() {
 
       {/* ---------- Products ---------- */}
       <section className="container store-products" id="products">
-        <SectionTitle kicker="Shop this store" title={`Available at ${store.name}`} sub="Hand-cut to order, ready for same-day pickup." />
         <div className="cat-tabs store-tabs" role="tablist" aria-label="Categories">
           {[{ id: 'all', name: `All (${products.length})` }, ...cats.map((c) => ({ id: c.id, name: c.name }))].map((c) => (
             <button key={c.id} role="tab" aria-selected={cat === c.id} className={cat === c.id ? 'active' : ''} onClick={() => setCat(c.id)}>

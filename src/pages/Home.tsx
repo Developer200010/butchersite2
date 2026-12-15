@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { STORES } from '../data/stores'
-import { ANIMALS, IMG, pic, type ImgSrc } from '../data/images'
-import { PICKUP_WINDOWS, nowHour, roughClip, windowState } from '../lib/utils'
+import { IMG, pic, type ImgSrc } from '../data/images'
+import { PICKUP_WINDOWS, nowHour, windowState } from '../lib/utils'
 import Reveal from '../components/Reveal'
-import { IconChevL, IconChevR, Tractor } from '../components/Art'
+import { IconBag, IconCheck, IconChevL, IconChevR, IconClock, IconPhone, IconPin, Tractor } from '../components/Art'
 import { SectionTitle } from '../components/Shop'
+import { HOME_TILES, tileImage } from '../data/categories'
 
 type Slide = {
   title: string
@@ -25,22 +26,6 @@ const SLIDES: Slide[] = [
     alt: 'Cubed beef on a white plate beside fresh mince, garlic and herbs on a rustic wooden table',
     variant: 'full',
   },
-  {
-    title: 'Raised on open pasture',
-    text: 'Grass-fed cattle from small family farms, cared for with patience and respect.',
-    img: IMG.pasture,
-    alt: 'Cattle grazing on green pasture beside a wooden farm fence',
-    variant: 'full',
-    cta: { label: 'Visit our farm', to: '/our-farm' },
-  },
-  {
-    title: 'Cut exactly the way you like',
-    text: 'Choose weight, cut size, cleaning and portions — no surprises at the counter.',
-    img: IMG.filet,
-    alt: 'Two thick-cut raw filet mignon steaks on slate with rosemary and sea salt',
-    variant: 'plate',
-    cta: { label: 'Place your order', to: '/shop' },
-  },
 ]
 
 function Hero() {
@@ -49,7 +34,7 @@ function Hero() {
   const go = useCallback((n: number) => setI((n + SLIDES.length) % SLIDES.length), [])
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (SLIDES.length < 2 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = window.setInterval(() => setI((x) => (x + 1) % SLIDES.length), 6500)
     return () => window.clearInterval(t)
   }, [paused])
@@ -104,7 +89,7 @@ function Hero() {
           </div>
         </div>
       ))}
-      <div className="hero-controls">
+      {SLIDES.length > 1 && <div className="hero-controls">
         <button className="icon-btn" onClick={() => go(i - 1)} aria-label="Previous slide"><IconChevL /></button>
         <div className="hero-dots">
           {SLIDES.map((s, n) => (
@@ -114,12 +99,12 @@ function Hero() {
         <button className="hero-next" onClick={() => go(i + 1)} aria-label="Next slide">
           Next <IconChevR width={14} />
         </button>
-      </div>
+      </div>}
     </section>
   )
 }
 
-function Story() {
+/* function Story() {
   const left = useMemo(() => roughClip(3, 4), [])
   const right = useMemo(() => roughClip(11, 2.6), [])
   return (
@@ -146,14 +131,16 @@ function Story() {
   )
 }
 
-function FarmTeaser() {
+} */
+
+/* function FarmTeaser() {
   const stats = [
     { v: '100%', l: 'Pasture-raised & grass-fed' },
     { v: '12', l: 'Family partner farms' },
     { v: '<48h', l: 'From farm to our chillers' },
   ]
   return (
-    <section className="farm-teaser" style={{ backgroundImage: `url(${pic(IMG.pasture, 2000)})` }}>
+    <section className="farm-teaser" style={{ backgroundImage: `url(${farmParallax})` }}>
       <div className="container farm-teaser-inner">
         <Reveal className="farm-teaser-card" from="up">
           <div className="ft-head">
@@ -182,52 +169,30 @@ function FarmTeaser() {
   )
 }
 
-const CAT_CARDS: { key: string; to: string; img: string; alt: string; name: string }[] = [
-  { key: 'beef', to: '/shop?c=beef', img: ANIMALS.cow, alt: 'Hereford cow', name: 'Beef Steak' },
-  { key: 'lamb', to: '/shop?c=lamb-goat&q=lamb', img: ANIMALS.sheep, alt: 'Sheep', name: 'Lamb' },
-  { key: 'goat', to: '/shop?c=lamb-goat&q=goat', img: ANIMALS.goat, alt: 'Goat', name: 'Goat' },
-  { key: 'poultry', to: '/shop?c=poultry', img: ANIMALS.hen, alt: 'Hen', name: 'Poultry' },
-]
+} */
 
 function Categories() {
   return (
-    <section className="categories container" aria-label="Shop by category">
-      {CAT_CARDS.map((c, n) => (
-        <Reveal key={c.key} delay={n * 90}>
-          <Link to={c.to} className="cat-card">
-            <img className="cat-img" src={c.img} alt={c.alt} loading="lazy" width={400} height={400} />
-            <span className="cat-panel">
-              <strong>{c.name}</strong>
-              <span className="cat-link">Shop now →</span>
-            </span>
-          </Link>
-        </Reveal>
-      ))}
-    </section>
-  )
-}
-
-function BlockToBox() {
-  const steps = [
-    { n: 1, t: 'Cut to order', d: 'Our bone-in and boneless cuts are cut to your requirements by our skilled butchers.', img: IMG.butcher },
-    { n: 2, t: 'Package with care', d: 'Every order is weighed, labelled and portioned into the packs you selected.', img: IMG.packing },
-    { n: 3, t: 'Delivered fresh', d: 'Sealed packs wait in our chillers until your pickup window. Pay in store — no card online.', img: IMG.vacuumPacks },
-  ]
-  return (
-    <section className="block-box">
-      <div className="container block-box-grid">
-        <Reveal>
-          <h2>From block to box to you</h2>
-        </Reveal>
-        {steps.map((s, n) => (
-          <Reveal key={s.n} className="bb-step" delay={n * 120}>
-            <div className="bb-img"><img src={pic(s.img, 500)} alt="" loading="lazy" /></div>
-            <span className="bb-num" aria-hidden="true">{s.n}</span>
-            <h3>{s.t}</h3>
-            <p>{s.d}</p>
-          </Reveal>
-        ))}
+    <section className="cook container" aria-labelledby="cook-title">
+      <div className="cook-head">
+        <h2 id="cook-title">What's cooking today?</h2>
+        <p>Freshest halal meats and much more!</p>
       </div>
+      <ul className="cook-grid">
+        {HOME_TILES.map((t, n) => (
+          <li key={t.slug}>
+            <Reveal delay={(n % 6) * 60}>
+              <Link to={`/category/${t.slug}`} className="cook-tile">
+                <span className={`plate is-${t.rim ?? 'dark'}`}>
+                  {t.tag && <span className={`plate-tag is-${t.tag.toLowerCase()}`}>{t.tag}</span>}
+                  <img src={pic(tileImage(t), 320)} alt="" loading="lazy" width={160} height={160} />
+                </span>
+                <span className="cook-name">{t.name}</span>
+              </Link>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -268,7 +233,7 @@ function HowItWorks() {
   return (
     <section className="how" id="how">
       <div className="container">
-        <SectionTitle kicker="How it works" title="Order ahead in four easy steps" sub="Simple, honest and ready when you are." />
+        <SectionTitle title="How it works" sub="Simple, honest and ready when you are." />
         <ol className="how-steps">
           {steps.map((s, n) => (
             <Reveal as="li" key={s.n} className="how-step-item" delay={n * 120}>
@@ -289,45 +254,78 @@ function HowItWorks() {
   )
 }
 
+const fmtHour = (h: number) => `${h % 12 || 12}${h >= 12 ? 'pm' : 'am'}`
+
 function StoresPreview() {
   const { setStore, storeId, toast, cart } = useApp()
   const nav = useNavigate()
   const hour = nowHour()
+
+  const shopAt = (id: string, name: string) => {
+    if (id !== storeId && cart.length && !window.confirm('Changing store will empty your cart. Continue?')) return
+    if (id !== storeId) {
+      setStore(id)
+      toast(`You're now shopping at ${name}.`, 'success')
+    }
+    nav('/shop')
+  }
+
   return (
     <section className="stores-preview" id="stores">
       <div className="container">
-        <SectionTitle kicker="Our stores" title="Our Stores" sub="Same trusted butchers, closer to home." />
-        <div className="store-cards">
+        <SectionTitle title="Popular Stores" sub="Pick a store to see what's fresh and ready for pickup today." />
+        <div className="hs-grid">
           {STORES.map((s, n) => {
             const openNow = hour >= s.hours.open && hour < s.hours.close
+            const closingSoon = openNow && s.hours.close - hour <= 1
             const nextWin = PICKUP_WINDOWS.find((w) => windowState(w, hour) === 'open')
+            const mine = storeId === s.id
+            const status = !openNow ? 'is-closed' : closingSoon ? 'is-soon' : 'is-open'
             return (
               <Reveal key={s.id} delay={n * 80}>
-                <article className={`store-card ${storeId === s.id ? 'selected' : ''}`} tabIndex={0}>
-                  <h3>{s.name}</h3>
-                  <p className="muted">{s.address}</p>
-                  <div className="store-card-preview">
-                    <span className={`dot ${openNow ? 'ok' : 'off'}`}>{openNow ? 'Open now' : 'Closed now'}</span>
-                    <span>Hours {s.hours.open}:00 – {s.hours.close}:00</span>
-                    <span>
-                      {!s.acceptingOrders ? 'Orders paused' : nextWin ? `Next pickup: ${nextWin.label}` : 'No pickup windows left today'}
+                <article className={`hs-card ${mine ? 'is-mine' : ''}`}>
+                  <Link to={`/stores/${s.id}`} className="hs-media" aria-label={`View ${s.name}`}>
+                    <img src={pic(s.slides[0].img, 800)} alt={s.slides[0].alt} loading="lazy" />
+                    <span className={`hs-status ${status}`}>
+                      <i aria-hidden="true" />
+                      {!openNow ? 'Closed' : closingSoon ? 'Closing soon' : 'Open now'}
                     </span>
+                    {mine && <span className="hs-mine"><IconCheck width={12} height={12} />Your store</span>}
+                    <span className="hs-title">
+                      <small>{s.tagline}</small>
+                      <strong>{s.name}</strong>
+                    </span>
+                  </Link>
+
+                  <ul className="hs-info">
+                    <li><IconPin width={15} height={15} /><span>{s.address}</span></li>
+                    <li><IconClock width={15} height={15} /><span>{fmtHour(s.hours.open)} – {fmtHour(s.hours.close)} daily</span></li>
+                    <li className={s.acceptingOrders && nextWin ? 'is-ok' : 'is-warn'}>
+                      <IconBag width={15} height={15} />
+                      <span>{!s.acceptingOrders ? 'Online orders paused' : nextWin ? `Next pickup ${nextWin.label}` : 'Pickup resumes tomorrow'}</span>
+                    </li>
+                  </ul>
+
+                  <div className="hs-actions">
+                    <button
+                      type="button"
+                      className={`hs-btn ${mine ? 'is-primary' : ''}`}
+                      onClick={() => shopAt(s.id, s.name)}
+                      disabled={!s.acceptingOrders}
+                    >
+                      {!s.acceptingOrders ? 'Unavailable' : mine ? 'Continue shopping' : 'Shop here'}
+                    </button>
+                    <a className="hs-icon" href={`tel:${s.phone.replace(/\D/g, '')}`} aria-label={`Call ${s.name}`} title={s.phone}>
+                      <IconPhone width={16} height={16} />
+                    </a>
                   </div>
-                  <button
-                    className="btn btn-sm btn-navy"
-                    onClick={() => {
-                      if (s.id !== storeId && cart.length && !window.confirm('Changing store will empty your cart. Continue?')) return
-                      setStore(s.id)
-                      toast(`You're now shopping at ${s.name}.`, 'success')
-                      nav('/shop')
-                    }}
-                  >
-                    {storeId === s.id ? 'Shop this store' : 'Select store'}
-                  </button>
                 </article>
               </Reveal>
             )
           })}
+        </div>
+        <div className="hs-more">
+          <Link to="/stores" className="hs-all">View all stores & map <IconChevR width={14} height={14} /></Link>
         </div>
       </div>
     </section>
@@ -338,11 +336,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Story />
-      <Categories />
       <StoresPreview />
-      <FarmTeaser />
-      <BlockToBox />
+      <Categories />
       <HowItWorks />
       <section className="cta-band" style={{ backgroundImage: `linear-gradient(90deg, rgba(20,28,46,.9), rgba(20,28,46,.55)), url(${pic(IMG.grillSteak, 1600)})` }}>
         <div className="container">

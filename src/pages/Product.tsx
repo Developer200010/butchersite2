@@ -98,7 +98,7 @@ export default function Product() {
   return (
     <>
       <nav className="container crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link> / <Link to={`/shop?c=${p.category}`}>{catName}</Link> / <span aria-current="page">{p.name}</span>
+        <Link to="/">Home</Link> / <Link to={`/category/${p.category}`}>{catName}</Link> / <span aria-current="page">{p.name}</span>
       </nav>
       <section className="container pdp">
         <div className="pdp-media">

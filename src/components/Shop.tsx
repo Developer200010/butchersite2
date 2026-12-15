@@ -78,11 +78,10 @@ export function ProductCarousel({ products }: { products: Product[] }) {
   )
 }
 
-export function SectionTitle({ kicker, title, sub, light = false }: { kicker: string; title: string; sub?: string; light?: boolean }) {
+export function SectionTitle({ kicker, title, sub, light = false }: { kicker?: string; title: string; sub?: string; light?: boolean }) {
   return (
     <div className={`section-title ${light ? 'light' : ''}`}>
-      <Squiggle className="squiggle" />
-      <p className="kicker">{kicker}</p>
+      {kicker && <><Squiggle className="squiggle" /><p className="kicker">{kicker}</p></>}
       <h2>{title}</h2>
       {sub && <p className="script">{sub}</p>}
     </div>

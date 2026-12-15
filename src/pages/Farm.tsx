@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { FAMILIES, FARM_STEPS, IMG, pic, type ImgSrc } from '../data/images'
+import { FAMILIES, FARM_GALLERY, FARM_STEPS, IMG, pic, type ImgSrc } from '../data/images'
 import { roughClip } from '../lib/utils'
 import Reveal from '../components/Reveal'
 import { Squiggle, Tractor } from '../components/Art'
@@ -141,6 +141,142 @@ const FAQ = [
   { q: 'Can I visit one of the farms?', a: 'We host a small number of family farm days each summer. Ask at your nearest Iqbal Foods store to join the list.' },
 ]
 
+const GALLERY_COPY = [
+  ['Morning pasture', 'Open fields, fresh air and room to roam.'],
+  ['The herd', 'Healthy animals raised with patience and care.'],
+  ['Cut by hand', 'Skilled butchers prepare every order in store.'],
+  ['Farm-to-table', 'A closer look at the people behind your food.'],
+  ['Packed with care', 'Sealed, labelled and ready for pickup.'],
+  ['Quality you can see', 'Simple ingredients and honest preparation.'],
+  ['Life on the farm', 'The everyday rhythm of responsible farming.'],
+  ['Family-run farms', 'Small partners who know every animal.'],
+  ['A better beginning', 'Good meat starts long before the butcher block.'],
+] as const
+
+function FarmGallery() {
+  const total = FARM_GALLERY.length
+  const [active, setActive] = useState(0)
+  const [lightbox, setLightbox] = useState(false)
+  const thumbsRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const touchX = useRef<number | null>(null)
+
+  const move = (direction: number) => setActive((current) => (current + direction + total) % total)
+
+  // Keep the active thumbnail centred inside its own strip (never scrolls the page).
+  useEffect(() => {
+    const list = thumbsRef.current
+    const thumb = list?.children[active] as HTMLElement | undefined
+    if (!list || !thumb) return
+    const vertical = getComputedStyle(list).flexDirection === 'column'
+    list.scrollTo(vertical
+      ? { top: thumb.offsetTop - (list.clientHeight - thumb.offsetHeight) / 2, behavior: 'smooth' }
+      : { left: thumb.offsetLeft - (list.clientWidth - thumb.offsetWidth) / 2, behavior: 'smooth' })
+  }, [active])
+
+  // Preload neighbours so next/previous feels instant.
+  useEffect(() => {
+    ;[1, -1].forEach((step) => { new Image().src = FARM_GALLERY[(active + step + total) % total] })
+  }, [active, total])
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(false)
+      if (event.key === 'ArrowRight') move(1)
+      if (event.key === 'ArrowLeft') move(-1)
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [lightbox])
+
+  const swipe = {
+    onTouchStart: (event: ReactTouchEvent) => { touchX.current = event.touches[0].clientX },
+    onTouchEnd: (event: ReactTouchEvent) => {
+      if (touchX.current === null) return
+      const dx = event.changedTouches[0].clientX - touchX.current
+      touchX.current = null
+      if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1)
+    },
+  }
+  const onViewerKey = (event: ReactKeyboardEvent) => {
+    if (lightbox) return
+    if (event.key === 'ArrowRight') { event.preventDefault(); move(1) }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1) }
+  }
+  const stop = (fn: () => void) => (event: ReactMouseEvent) => { event.stopPropagation(); fn() }
+
+  const [title, description] = GALLERY_COPY[active]
+  const counter = `${String(active + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
+  return (
+    <section className="farm-gallery-section" aria-labelledby="farm-gallery-title">
+      <div className="container">
+        <div className="farm-gallery-heading">
+          <div>
+            <p className="kicker">A closer look</p>
+            <h2 id="farm-gallery-title">Life behind the label</h2>
+          </div>
+          <p>Browse the farms, people and careful hands behind every Iqbal Foods order.</p>
+        </div>
+        <div className="farm-gallery-viewer" onKeyDown={onViewerKey} aria-roledescription="carousel">
+          <div className="gallery-main" onClick={() => setLightbox(true)} {...swipe}>
+            <img key={active} src={FARM_GALLERY[active]} alt={title} draggable={false} />
+            <span className="gallery-badge" aria-live="polite">{counter}</span>
+            <button className="gallery-zoom" onClick={stop(() => setLightbox(true))} aria-label={`Open ${title} in full screen`}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" {...stroke} strokeWidth={1.8} /></svg>
+            </button>
+            <button className="gallery-arrow prev" onClick={stop(() => move(-1))} aria-label="Previous gallery image">‹</button>
+            <button className="gallery-arrow next" onClick={stop(() => move(1))} aria-label="Next gallery image">›</button>
+            <span key={`c${active}`} className="gallery-main-caption"><strong>{title}</strong><span>{description}</span></span>
+          </div>
+          <div className="gallery-thumbs" ref={thumbsRef} role="tablist" aria-label="Farm gallery images">
+            {FARM_GALLERY.map((image, index) => (
+              <button
+                key={image}
+                className={index === active ? 'active' : ''}
+                role="tab"
+                aria-selected={index === active}
+                aria-label={`View ${GALLERY_COPY[index][0]}`}
+                onClick={() => setActive(index)}
+              >
+                <img src={image} alt="" loading="lazy" draggable={false} />
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </button>
+            ))}
+          </div>
+          <div className="gallery-controls">
+            <span className="gallery-count">{counter}</span>
+            <div className="gallery-progress" aria-hidden="true">
+              <span style={{ width: `${((active + 1) / total) * 100}%` }} />
+            </div>
+            <div className="gallery-nav">
+              <button onClick={() => move(-1)} aria-label="Previous gallery image">←</button>
+              <button onClick={() => move(1)} aria-label="Next gallery image">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {lightbox && (
+        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={`${title} photo`} onClick={() => setLightbox(false)} {...swipe}>
+          <span className="gallery-lightbox-count">{counter}</span>
+          <button ref={closeRef} className="gallery-close" onClick={() => setLightbox(false)} aria-label="Close gallery">×</button>
+          <button className="gallery-lightbox-arrow prev" onClick={stop(() => move(-1))} aria-label="Previous image">←</button>
+          <figure key={active} onClick={(event) => event.stopPropagation()}>
+            <img src={FARM_GALLERY[active]} alt={title} draggable={false} />
+            <figcaption><strong>{title}</strong><span>{description}</span></figcaption>
+          </figure>
+          <button className="gallery-lightbox-arrow next" onClick={stop(() => move(1))} aria-label="Next image">→</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 /** Grows the journey line as the user scrolls through it. */
 function useScrollProgress<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -185,7 +321,7 @@ export default function Farm() {
       {/* ---------- Hero ---------- */}
       <section className="farm-hero">
         <div className="farm-hero-bg" aria-hidden="true">
-          <img src={pic(IMG.pasture, 2000)} alt="" />
+          <img src={pic(IMG.farmC, 2000)} alt="" />
         </div>
         <div className="container farm-hero-inner">
           <div className="maroon-box">
@@ -198,7 +334,7 @@ export default function Farm() {
       </section>
 
       {/* ---------- Intro ---------- */}
-      <section className="farm-intro container">
+      {false && <section className="farm-intro container">
         <Reveal className="farm-intro-text" from="left">
           <Squiggle className="squiggle-left" />
           <p className="kicker">Meet the herd</p>
@@ -220,7 +356,7 @@ export default function Farm() {
           <img src={pic(IMG.cowsClose, 1400)} alt="A Hereford cow with a black cow standing on green pasture" loading="lazy" />
         </Reveal>
         <Tractor className="farm-intro-tractor" />
-      </section>
+      </section>}
 
       {/* ---------- Journey ---------- */}
       <section className="farm-journey" id="journey">
@@ -322,19 +458,7 @@ export default function Farm() {
       </section>
 
       {/* ---------- Gallery ---------- */}
-      <section className="farm-gallery" aria-label="Farm and butchery gallery">
-        {[
-          { src: IMG.pasture, alt: 'Cattle grazing on the farm' },
-          { src: IMG.cowsClose, alt: 'Hereford cattle up close' },
-          { src: IMG.butcher, alt: 'Butcher cutting steaks' },
-          { src: IMG.packing, alt: 'Packing an order into an insulated box' },
-          { src: IMG.vacuumPacks, alt: 'Vacuum-sealed steaks ready for pickup' },
-        ].map((g, n) => (
-          <Reveal key={n} className={`gallery-item g${n}`} delay={n * 70}>
-            <img src={pic(g.src, 900)} alt={g.alt} loading="lazy" />
-          </Reveal>
-        ))}
-      </section>
+      <FarmGallery />
 
       {/* ---------- FAQ ---------- */}
       <section className="farm-faq container narrow">

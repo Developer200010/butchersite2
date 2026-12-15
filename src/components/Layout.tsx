@@ -10,6 +10,7 @@ import {
   IconClock,
   IconClose,
   IconHome,
+  IconLayers,
   IconMenu,
   IconPhone,
   IconPin,
@@ -19,140 +20,273 @@ import {
   IconUser,
 } from './Art'
 import { nowHour } from '../lib/utils'
-import { CATEGORIES, PRODUCTS } from '../data/products'
-
-const NAV = [
-  { to: '/', label: 'Home', Icon: IconHome, end: true },
-  { to: '/our-farm', label: 'Our Farm', Icon: IconBarn },
-  { to: '/shop', label: 'Products', Icon: IconBag },
-  { to: '/stores', label: 'Stores', Icon: IconStore },
-  { to: '/orders', label: 'My Orders', Icon: IconReceipt },
-  { to: '/#contact', label: 'Contact', Icon: IconPhone },
-]
+import { CATEGORIES, PRODUCTS, type CategoryId } from '../data/products'
+import { pic, type ImgSrc } from '../data/images'
 
 function Header() {
-  const { cart, user, logout } = useApp()
-  const [open, setOpen] = useState(false)
+  const { cart, user, logout, storeId, openStorePicker } = useApp()
+  const [drawer, setDrawer] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [q, setQ] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchFocus, setSearchFocus] = useState(false)
+  const [catOpen, setCatOpen] = useState(false)
+  const [activeCat, setActiveCat] = useState<CategoryId>(CATEGORIES[0].id)
+  const [mobileCat, setMobileCat] = useState<CategoryId | null>(null)
+  const catRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLFormElement>(null)
+  const closeTimer = useRef<number | undefined>(undefined)
   const nav = useNavigate()
   const loc = useLocation()
   const count = cart.reduce((n, c) => n + c.qty, 0)
+  const store = findStore(storeId)
+
   const searchResults = (() => {
     const term = q.trim().toLowerCase()
     if (!term) return []
     const products = PRODUCTS.filter((p) => `${p.name} ${p.subtitle} ${p.sku} ${p.description}`.toLowerCase().includes(term))
       .slice(0, 5)
-      .map((p) => ({ type: 'Product', label: p.name, meta: `${p.subtitle} · ${CATEGORIES.find((c) => c.id === p.category)?.name ?? 'Product'}`, to: `/product/${p.id}` }))
+      .map((p) => ({ type: 'Product', label: p.name, meta: `${p.subtitle} · ${CATEGORIES.find((c) => c.id === p.category)?.name ?? 'Product'}`, to: `/product/${p.id}`, img: p.image as ImgSrc | null }))
     const categories = CATEGORIES.filter((c) => `${c.name} ${c.blurb}`.toLowerCase().includes(term))
       .slice(0, 3)
-      .map((c) => ({ type: 'Category', label: c.name, meta: c.blurb, to: `/shop?c=${c.id}` }))
+      .map((c) => ({ type: 'Category', label: c.name, meta: c.blurb, to: `/category/${c.id}`, img: catThumb(c.id) }))
     const stores = STORES.filter((s) => `${s.name} ${s.tagline} ${s.address}`.toLowerCase().includes(term))
       .slice(0, 3)
-      .map((s) => ({ type: 'Store', label: s.name, meta: s.address, to: `/stores/${s.id}` }))
+      .map((s) => ({ type: 'Store', label: s.name, meta: s.address, to: `/stores/${s.id}`, img: null }))
     return [...products, ...categories, ...stores]
   })()
 
-  useEffect(() => setOpen(false), [loc.pathname, loc.hash])
+  // Close everything on navigation.
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40)
+    setDrawer(false)
+    setCatOpen(false)
+    setSearchFocus(false)
+  }, [loc.pathname, loc.search, loc.hash])
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 10)
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
 
+  // Outside click + Escape close the popovers.
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (catRef.current && !catRef.current.contains(t)) setCatOpen(false)
+      if (searchRef.current && !searchRef.current.contains(t)) setSearchFocus(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setCatOpen(false)
+      setSearchFocus(false)
+      setDrawer(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = drawer ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [drawer])
+
+  const hoverOpen = () => {
+    window.clearTimeout(closeTimer.current)
+    if (window.matchMedia('(hover: hover)').matches) setCatOpen(true)
+  }
+  const hoverClose = () => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+    closeTimer.current = window.setTimeout(() => setCatOpen(false), 180)
+  }
+
+  const goSearch = (to: string) => {
+    nav(to)
+    setQ('')
+    setSearchFocus(false)
+  }
+
+  const activeProducts = PRODUCTS.filter((p) => p.category === activeCat)
+  const activeCategory = CATEGORIES.find((c) => c.id === activeCat)!
+
   return (
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-      <Link to="/" className="brand-badge" aria-label="Iqbal Foods home">
-        <BadgeLogo />
-      </Link>
-
-      <div className="header-right">
-        <nav className={`nav-pill ${open ? 'is-open' : ''}`} aria-label="Main">
-          <ul>
-            {NAV.map((n) => (
-              <li key={n.label}>
-                <NavLink to={n.to} end={n.end} className={({ isActive }) => (isActive && !n.to.includes('#') ? 'active' : '')}>
-                  <n.Icon className="nav-ico" width={15} height={15} />
-                  <span>{n.label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <div className="nav-tools">
-            <button className="icon-btn" aria-label="Search products" onClick={() => setSearchOpen((s) => !s)}>
-              <IconSearch />
-            </button>
-            <Link to="/cart" className="icon-btn cart-btn" aria-label={`Cart, ${count} items`}>
-              <IconCart />
-              {count > 0 && <span className="cart-count">{count}</span>}
-            </Link>
-            {user ? (
-              <div className="user-menu">
-                <button className="icon-btn" aria-label="Account menu" aria-haspopup="true">
-                  <IconUser />
-                </button>
-                <div className="user-drop" role="menu">
-                  <p className="user-name">
-                    {user.name}
-                    {user.guest && <span className="tag">Guest</span>}
-                  </p>
-                  <Link to="/orders" role="menuitem">My orders</Link>
-                  <button role="menuitem" onClick={() => { logout(); nav('/') }}>Sign out</button>
-                </div>
-              </div>
-            ) : (
-              <Link to="/signin" className="icon-btn" aria-label="Sign in">
-                <IconUser />
-              </Link>
-            )}
-          </div>
-        </nav>
-
-        <button className="menu-toggle icon-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {open ? <IconClose /> : <IconMenu />}
+    <header className={`lh ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="lh-bar">
+        <button className="lh-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+          <IconMenu width={22} height={22} />
         </button>
-      </div>
 
-      {searchOpen && (
-        <div className="search-pop">
-          <form
-            className="search-form"
+        <Link to="/" className="lh-logo" aria-label="Iqbal Foods home">
+          <BadgeLogo />
+          <span className="lh-logo-text"><strong>Iqbal</strong><em>Foods</em></span>
+        </Link>
+
+        <button type="button" className="lh-loc" onClick={() => openStorePicker(true)} aria-label={store ? `Selected store: ${store.name}. Change store` : 'Choose your store'}>
+          <IconPin width={16} height={16} className="lh-loc-pin" />
+          <span className="lh-loc-copy">
+            <strong>{store ? store.city : 'Select store'}<span className="lh-caret" aria-hidden="true">▾</span></strong>
+            <small>{store ? `${store.name} · ${store.address}` : 'Choose a store for pickup'}</small>
+          </span>
+        </button>
+
+        <form
+          ref={searchRef}
+          className={`lh-search ${searchFocus && q.trim() ? 'has-results' : ''}`}
           role="search"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!q.trim()) return
-            nav(`/shop?q=${encodeURIComponent(q.trim())}`)
-            setSearchOpen(false)
+            if (q.trim()) goSearch(`/shop?q=${encodeURIComponent(q.trim())}`)
           }}
         >
           <label htmlFor="site-search" className="sr-only">Search products, categories or stores</label>
-          <input id="site-search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ribeye, chicken, lamb…" />
-          <button className="btn btn-navy btn-sm">Search</button>
-          </form>
-          {q.trim() && (
-            <div className="search-results" aria-live="polite">
-              {searchResults.length > 0 ? searchResults.map((result) => (
-                <button
-                  type="button"
-                  className="search-result"
-                  key={`${result.type}-${result.to}`}
-                  onClick={() => { nav(result.to); setQ(''); setSearchOpen(false) }}
-                >
-                  <span className="search-result-type">{result.type}</span>
-                  <span className="search-result-copy"><strong>{result.label}</strong><small>{result.meta}</small></span>
-                  <span className="search-result-arrow" aria-hidden="true">→</span>
+          <input
+            id="site-search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onFocus={() => setSearchFocus(true)}
+            placeholder="Search for any delicious product"
+            autoComplete="off"
+          />
+          <button type="submit" className="lh-search-btn" aria-label="Search"><IconSearch width={19} height={19} /></button>
+          {searchFocus && q.trim() && (
+            <div className="lh-results" aria-live="polite">
+              {searchResults.length > 0 ? searchResults.map((r) => (
+                <button type="button" className="lh-result" key={`${r.type}-${r.to}`} onClick={() => goSearch(r.to)}>
+                  <span className="lh-result-thumb">{r.img ? <img src={pic(r.img, 120)} alt="" /> : <IconStore width={16} height={16} />}</span>
+                  <span className="lh-result-copy"><strong>{r.label}</strong><small>{r.meta}</small></span>
+                  <span className="lh-result-type">{r.type}</span>
                 </button>
               )) : (
-                <p className="search-empty">No direct matches. Press Search to browse catalogue results for “{q}”.</p>
+                <p className="lh-results-empty">No direct matches. Press Enter to search the catalogue for “{q}”.</p>
               )}
             </div>
           )}
+        </form>
+
+        <nav className="lh-nav" aria-label="Main">
+          <div className="lh-cat" ref={catRef} onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
+            <button
+              type="button"
+              className={`lh-link ${catOpen || loc.pathname === '/shop' ? 'is-active' : ''}`}
+              aria-expanded={catOpen}
+              aria-haspopup="true"
+              onClick={() => setCatOpen((o) => !o)}
+            >
+              <IconLayers width={20} height={20} /><span>Categories</span>
+            </button>
+            {catOpen && (
+              <div className="lh-mega" role="menu">
+                <ul className="lh-mega-cats">
+                  {CATEGORIES.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        to={`/category/${c.id}`}
+                        role="menuitem"
+                        className={activeCat === c.id ? 'is-active' : ''}
+                        onMouseEnter={() => setActiveCat(c.id)}
+                        onFocus={() => setActiveCat(c.id)}
+                      >
+                        <span className="lh-mega-thumb"><img src={pic(catThumb(c.id)!, 120)} alt="" /></span>
+                        <span>{c.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link to="/shop" role="menuitem">
+                      <span className="lh-mega-thumb lh-mega-all"><IconBag width={18} height={18} /></span>
+                      <span>All products</span>
+                    </Link>
+                  </li>
+                </ul>
+                <div className="lh-mega-sub">
+                  <p className="lh-mega-blurb">{activeCategory.blurb}</p>
+                  <ul>
+                    {activeProducts.map((p) => (
+                      <li key={p.id}><Link to={`/product/${p.id}`} role="menuitem">{p.name}</Link></li>
+                    ))}
+                  </ul>
+                  <Link to={`/category/${activeCat}`} className="lh-mega-viewall" role="menuitem">View all {activeCategory.name} →</Link>
+                </div>
+              </div>
+            )}
+          </div>
+          <NavLink to="/stores" className={({ isActive }) => `lh-link ${isActive ? 'is-active' : ''}`}><IconStore width={20} height={20} /><span>Stores</span></NavLink>
+          <NavLink to="/our-farm" className={({ isActive }) => `lh-link ${isActive ? 'is-active' : ''}`}><IconBarn width={20} height={20} /><span>Our Farm</span></NavLink>
+          <NavLink to="/orders" className={({ isActive }) => `lh-link ${isActive ? 'is-active' : ''}`}><IconReceipt width={20} height={20} /><span>Orders</span></NavLink>
+          {user ? (
+            <div className="lh-user">
+              <button type="button" className="lh-link" aria-haspopup="true"><IconUser width={20} height={20} /><span>{user.name.split(' ')[0]}</span></button>
+              <div className="lh-user-drop" role="menu">
+                <p className="lh-user-name">{user.name}{user.guest && <span className="tag">Guest</span>}</p>
+                <Link to="/orders" role="menuitem">My orders</Link>
+                <button role="menuitem" onClick={() => { logout(); nav('/') }}>Sign out</button>
+              </div>
+            </div>
+          ) : (
+            <NavLink to="/signin" className={({ isActive }) => `lh-link ${isActive ? 'is-active' : ''}`}><IconUser width={20} height={20} /><span>Login</span></NavLink>
+          )}
+        </nav>
+
+        <Link to="/cart" className="lh-link lh-cart" aria-label={`Cart, ${count} items`}>
+          <span className="lh-cart-ico"><IconCart width={20} height={20} />{count > 0 && <span className="lh-cart-count">{count}</span>}</span>
+          <span>Cart</span>
+        </Link>
+      </div>
+
+      {/* ---------- Mobile drawer ---------- */}
+      <div className={`lh-drawer-backdrop ${drawer ? 'is-open' : ''}`} onClick={() => setDrawer(false)} aria-hidden="true" />
+      <aside className={`lh-drawer ${drawer ? 'is-open' : ''}`} aria-label="Menu" aria-hidden={!drawer}>
+        <div className="lh-drawer-head">
+          <Link to="/" className="lh-logo"><BadgeLogo /><span className="lh-logo-text"><strong>Iqbal</strong><em>Foods</em></span></Link>
+          <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawer(false)}><IconClose /></button>
         </div>
-      )}
+        <button type="button" className="lh-drawer-loc" onClick={() => { setDrawer(false); openStorePicker(true) }}>
+          <IconPin width={18} height={18} />
+          <span><strong>{store ? store.name : 'Select your store'}</strong><small>{store ? store.address : 'Tap to choose a pickup store'}</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <p className="lh-drawer-label">Shop by category</p>
+        <ul className="lh-drawer-cats">
+          {CATEGORIES.map((c) => (
+            <li key={c.id}>
+              <button type="button" aria-expanded={mobileCat === c.id} onClick={() => setMobileCat((m) => (m === c.id ? null : c.id))}>
+                <span className="lh-mega-thumb"><img src={pic(catThumb(c.id)!, 120)} alt="" /></span>
+                <span>{c.name}</span>
+                <span className={`lh-drawer-chev ${mobileCat === c.id ? 'is-open' : ''}`} aria-hidden="true">›</span>
+              </button>
+              {mobileCat === c.id && (
+                <ul className="lh-drawer-sub">
+                  {PRODUCTS.filter((p) => p.category === c.id).map((p) => <li key={p.id}><Link to={`/product/${p.id}`}>{p.name}</Link></li>)}
+                  <li><Link to={`/category/${c.id}`} className="lh-mega-viewall">View all {c.name} →</Link></li>
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="lh-drawer-label">Explore</p>
+        <ul className="lh-drawer-links">
+          <li><NavLink to="/" end><IconHome width={18} height={18} />Home</NavLink></li>
+          <li><NavLink to="/shop"><IconBag width={18} height={18} />All products</NavLink></li>
+          <li><NavLink to="/stores"><IconStore width={18} height={18} />Stores</NavLink></li>
+          <li><NavLink to="/our-farm"><IconBarn width={18} height={18} />Our Farm</NavLink></li>
+          <li><NavLink to="/orders"><IconReceipt width={18} height={18} />My Orders</NavLink></li>
+          <li><Link to="/#contact"><IconPhone width={18} height={18} />Contact</Link></li>
+          {user
+            ? <li><button type="button" onClick={() => { logout(); nav('/') }}><IconUser width={18} height={18} />Sign out ({user.name})</button></li>
+            : <li><NavLink to="/signin"><IconUser width={18} height={18} />Login / Sign up</NavLink></li>}
+        </ul>
+      </aside>
     </header>
   )
+}
+
+/** Round thumbnail for a category: the first product image in it. */
+function catThumb(id: CategoryId): ImgSrc | null {
+  return PRODUCTS.find((p) => p.category === id)?.image ?? null
 }
 
 function Footer() {
@@ -168,11 +302,11 @@ function Footer() {
         <div>
           <h4>Shop</h4>
           <ul>
-            <li><Link to="/shop?c=beef">Beef</Link></li>
-            <li><Link to="/shop?c=lamb-goat">Lamb &amp; Goat</Link></li>
-            <li><Link to="/shop?c=poultry">Poultry</Link></li>
-            <li><Link to="/shop?c=seafood">Seafood</Link></li>
-            <li><Link to="/shop?c=marinated">BBQ &amp; Marinated</Link></li>
+            <li><Link to="/category/beef">Beef</Link></li>
+            <li><Link to="/category/lamb-goat">Lamb &amp; Goat</Link></li>
+            <li><Link to="/category/poultry">Poultry</Link></li>
+            <li><Link to="/category/seafood">Seafood</Link></li>
+            <li><Link to="/category/marinated">BBQ &amp; Marinated</Link></li>
           </ul>
         </div>
         <div>

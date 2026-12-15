@@ -149,3 +149,4 @@ export const IconBarn = ico('M3 21V10l9-6 9 6v11M2 10.5h20M8 21v-7h8v7M8 14l8 7M
 export const IconBag = ico('M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8zM9 10V6.5a3 3 0 0 1 6 0V10')
 export const IconStore = ico('M4 10.5V20h16v-9.5M3 10l1.8-6h14.4L21 10M3 10c0 1.7 1.3 2.7 3 2.7S9 11.7 9 10c0 1.7 1.3 2.7 3 2.7s3-1 3-2.7c0 1.7 1.3 2.7 3 2.7s3-1 3-2.7M10 20v-4.5h4V20')
 export const IconReceipt = ico('M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3.5')
+export const IconLayers = ico('M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5')

@@ -10,6 +10,7 @@ import Auth from './pages/Auth'
 import Stores from './pages/Stores'
 import Farm from './pages/Farm'
 import StorePage from './pages/StorePage'
+import Category from './pages/Category'
 
 function StoreRoute() {
   const { id } = useParams()
@@ -19,6 +20,11 @@ function StoreRoute() {
 function ProductRoute() {
   const { id } = useParams()
   return <Product key={id} />
+}
+
+function CategoryRoute() {
+  const { slug } = useParams()
+  return <Category key={slug} />
 }
 
 function NotFound() {
@@ -37,6 +43,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="category/:slug" element={<CategoryRoute />} />
         <Route path="product/:id" element={<ProductRoute />} />
         <Route path="stores" element={<Stores />} />
         <Route path="stores/:id" element={<StoreRoute />} />
