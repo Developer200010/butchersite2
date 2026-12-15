@@ -5040,7 +5040,7 @@ fieldset.panel legend + * {
 
 .sl-map { position: relative; min-height: 0; background: #e9eee7; }
 .sl-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: saturate(.85); }
-.sl-map-tabs { position: absolute; top: 16px; left: 16px; z-index: 2; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .95); box-shadow: var(--shadow-sm); }
+.sl-map-tabs { display: none; }
 .sl-map-tabs button { padding: 6px 10px; border: 0; border-radius: 8px; color: var(--navy); background: transparent; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .06em; cursor: pointer; }
 .sl-map-tabs button:hover { background: var(--beige); }
 .sl-map-tabs button.is-active { color: #fff; background: var(--maroon); }
