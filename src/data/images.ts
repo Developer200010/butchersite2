@@ -17,7 +17,7 @@ import animalCow from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihd
 import animalSheep from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (1).png'
 import animalGoat from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (2).png'
 import animalHen from '../assets/images/sec-img/Gemini_Generated_Image_ihdn3aihdn3aihdn (3).png'
-import footerImg from '../assets/fotter-img.png'
+import footerImg from '../assets/f2.jpg'
 
 import family2Beef from '../assets/family2/pexels-alena-33948517.jpg'
 import family2Goat from '../assets/family2/pexels-novirina-ru-24896224.jpg'
